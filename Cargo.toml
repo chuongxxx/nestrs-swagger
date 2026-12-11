@@ -1,0 +1,32 @@
+[package]
+name = "nestrs-swagger"
+version = "0.2.1"
+edition = "2024"
+rust-version = "1.90"
+description = "Generate an OpenAPI document from Nest Rust routes"
+license = "MIT"
+repository = "https://github.com/nestrust/nestrs-swagger"
+homepage = "https://github.com/nestrust/nestrs-swagger"
+documentation = "https://docs.rs/nestrs-swagger"
+readme = "README.md"
+
+[lib]
+name = "nest_swagger"
+path = "index.rs"
+
+[dependencies]
+swagger-macros = { package = "nestrs-swagger-macros", path = "../nestrs-swagger-macros", version = "0.1.1" }
+yaml-rust2 = "0.10"
+utoipa-swagger-ui = { version = "9", optional = true }
+utoipa = { version = "5", features = ["preserve_order"] }
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+regex = "1"
+once_cell = "1"
+indexmap = { version = "2", features = ["serde"] }
+nest-common = { package = "nestrs-common", path = "../nestrs-nest/packages/common", version = "0.1.0" }
+nest-core = { package = "nestrs-nest", path = "../nestrs-nest/packages/core", version = "0.2.1" }
+serde_json = { version = "1", features = ["preserve_order"] }
+
+[features]
+swagger-ui = ["dep:utoipa-swagger-ui"]
