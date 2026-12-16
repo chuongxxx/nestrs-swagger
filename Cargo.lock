@@ -751,7 +751,7 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 
 [[package]]
 name = "nestrs-common"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "base64",
  "chrono",
@@ -771,10 +771,11 @@ dependencies = [
 
 [[package]]
 name = "nestrs-nest"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "async-compression",
  "bytes",
+ "encoding_rs",
  "flate2",
  "form_urlencoded",
  "futures-util",
@@ -783,21 +784,26 @@ dependencies = [
  "httpdate",
  "hyper",
  "hyper-util",
+ "indexmap",
+ "libc",
+ "mime",
  "mime_guess",
  "multer",
  "nestrs-common",
  "nestrs-nest-macros",
+ "regress",
  "serde",
  "serde_json",
  "sha2 0.10.9",
  "tokio",
  "tokio-util",
  "unicode-ident",
+ "url",
 ]
 
 [[package]]
 name = "nestrs-nest-macros"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "heck",
  "proc-macro2",
@@ -818,6 +824,7 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror",
+ "tokio",
  "utoipa",
  "utoipa-swagger-ui",
  "yaml-rust2",
@@ -920,6 +927,15 @@ name = "regex-syntax"
 version = "0.8.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
+
+[[package]]
+name = "regress"
+version = "0.12.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "32eef8b209c3c1c15dbad02c1f30f9539f00dc7253e0cbcdaae442a50a09d7c1"
+dependencies = [
+ "memchr",
+]
 
 [[package]]
 name = "rust-embed"
@@ -1295,10 +1311,16 @@ dependencies = [
  "rust-embed",
  "serde",
  "serde_json",
- "url",
  "utoipa",
+ "utoipa-swagger-ui-vendored",
  "zip",
 ]
+
+[[package]]
+name = "utoipa-swagger-ui-vendored"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e2eebbbfe4093922c2b6734d7c679ebfebd704a0d7e56dfcb0d05818ce28977d"
 
 [[package]]
 name = "uuid"

@@ -17,7 +17,7 @@ path = "index.rs"
 [dependencies]
 swagger-macros = { package = "nestrs-swagger-macros", path = "../nestrs-swagger-macros", version = "0.1.1" }
 yaml-rust2 = "0.10"
-utoipa-swagger-ui = { version = "9", optional = true }
+utoipa-swagger-ui = { version = "9", optional = true, default-features = false, features = ["vendored"] }
 utoipa = { version = "5", features = ["preserve_order"] }
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }
@@ -29,4 +29,8 @@ nest-core = { package = "nestrs-nest", path = "../nestrs-nest/packages/core", ve
 serde_json = { version = "1", features = ["preserve_order"] }
 
 [features]
+default = ["swagger-ui"]
 swagger-ui = ["dep:utoipa-swagger-ui"]
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt", "net", "io-util", "time"] }

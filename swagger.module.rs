@@ -1,12 +1,7 @@
+use crate::openapi::swagger_ui::{serialize_document_json, serialize_document_yaml};
 use crate::openapi::{SwaggerController, SwaggerRoute};
-use nest_common::IntoNativeResponse;
-use nest_core::{
-    Json, NestApplication,
-    router::{
-        interfaces::resolved_route_interface::ResolvedRoute,
-        router_execution_context::HandlerMetadata,
-    },
-};
+use nest_common::{HttpError, HttpValue};
+use nest_core::{NestApplication, router::interfaces::resolved_route_interface::ResolvedRoute};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, sync::Arc};
 
@@ -34,19 +29,130 @@ impl SwaggerModule {
         ))
     }
 
+    /// Mount Swagger UI (when enabled) and raw OpenAPI JSON and YAML.
+    /// Register middleware that protects these endpoints before calling setup.
     pub fn setup(path: &str, app: &NestApplication, document: Value) -> Result<(), String> {
-        let document = Arc::new(document);
-        let handler = HandlerMetadata::new(
-            "openApiJson",
-            Arc::new(move |_, _, _, _| {
-                let document = document.clone();
-                Box::pin(async move { Json((*document).clone()).into_native_response() })
-            }),
-        );
-        app.registerHttpRoute(ResolvedRoute::new("GET", path, handler)?)
+        let mount = format!("/{}", path.trim_matches('/'));
+        if !mount.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || matches!(byte, b'/' | b'-' | b'_' | b'.' | b'~')
+        }) || mount
+            .split('/')
+            .any(|segment| matches!(segment, "." | ".."))
+            || mount.contains("//")
+        {
+            return Err("Swagger mount must be a literal URL path".into());
+        }
+
+        let json_path = format!("{mount}-json");
+        let yaml_path = format!("{mount}-yaml");
+        let json = serialize_document_json(&document).into_bytes();
+        let yaml = serialize_document_yaml(&document)
+            .map_err(|error| error.to_string())?
+            .into_bytes();
+        #[cfg(feature = "swagger-ui")]
+        let ui = SwaggerUi::new(&mount, &document)?;
+        let adapter = app.getHttpAdapter();
+        app.useMiddleware(vec![Arc::new(move |request, response, next| {
+            if !matches!(request.method.as_str(), "GET" | "HEAD") {
+                return next();
+            }
+            let path = request.path.split('?').next().unwrap_or_default();
+            let representation = match path {
+                path if path == json_path => {
+                    Some(("application/json; charset=utf-8", json.as_slice()))
+                }
+                path if path == yaml_path => Some(("text/yaml; charset=utf-8", yaml.as_slice())),
+                #[cfg(feature = "swagger-ui")]
+                path => ui.get(path),
+                #[cfg(not(feature = "swagger-ui"))]
+                _ => None,
+            };
+            let Some((content_type, bytes)) = representation else {
+                return next();
+            };
+            let adapter = adapter.clone();
+            let length = bytes.len();
+            let body = (request.method != "HEAD")
+                .then(|| Arc::new(HttpValue::Bytes(bytes.to_vec())) as nest_common::Instance);
+            Box::pin(async move {
+                adapter
+                    .setHeader(&response, "content-type", content_type)
+                    .map_err(HttpError::Unknown)?;
+                adapter
+                    .setHeader(&response, "content-length", &length.to_string())
+                    .map_err(HttpError::Unknown)?;
+                adapter
+                    .reply(&response, body, Some(200))
+                    .map_err(HttpError::Unknown)
+            })
+        })])
     }
 }
 
+#[cfg(feature = "swagger-ui")]
+struct SwaggerUi {
+    mount: String,
+    directory: String,
+    index: Vec<u8>,
+    index_with_slash: Vec<u8>,
+    assets: BTreeMap<&'static str, Vec<u8>>,
+}
+
+#[cfg(feature = "swagger-ui")]
+impl SwaggerUi {
+    fn new(mount: &str, document: &Value) -> Result<Self, String> {
+        use crate::openapi::swagger_ui::{buildSwaggerHTMLDefault, buildSwaggerInitJSDefault};
+        let directory = format!("{}/", mount.trim_end_matches('/'));
+        let relative = format!("{}/", mount.rsplit('/').next().unwrap_or_default());
+        let mut assets = BTreeMap::new();
+        let config = Arc::new(utoipa_swagger_ui::Config::default());
+        for name in [
+            "swagger-ui.css",
+            "swagger-ui-bundle.js",
+            "swagger-ui-standalone-preset.js",
+            "favicon-16x16.png",
+            "favicon-32x32.png",
+            "oauth2-redirect.html",
+        ] {
+            let file = utoipa_swagger_ui::serve(name, config.clone())
+                .map_err(|error| error.to_string())?
+                .ok_or_else(|| format!("Swagger UI asset missing: {name}"))?;
+            assets.insert(name, file.bytes.into_owned());
+        }
+        assets.insert(
+            "swagger-ui-init.js",
+            buildSwaggerInitJSDefault(document).into_bytes(),
+        );
+        Ok(Self {
+            mount: mount.into(),
+            directory,
+            index: buildSwaggerHTMLDefault(&relative).into_bytes(),
+            index_with_slash: buildSwaggerHTMLDefault("./").into_bytes(),
+            assets,
+        })
+    }
+
+    fn get(&self, path: &str) -> Option<(&'static str, &[u8])> {
+        const HTML: &str = "text/html; charset=utf-8";
+        if path == self.directory {
+            return Some((HTML, &self.index_with_slash));
+        }
+        if path == self.mount {
+            return Some((HTML, &self.index));
+        }
+        let name = path.strip_prefix(&self.directory)?;
+        let bytes = self.assets.get(name)?;
+        Some((
+            match name {
+                "swagger-ui.css" => "text/css",
+                "favicon-16x16.png" | "favicon-32x32.png" => "image/png",
+                "oauth2-redirect.html" => HTML,
+                _ => "text/javascript; charset=utf-8",
+            },
+            bytes,
+        ))
+    }
+}
 fn document_route(
     route: &ResolvedRoute,
     metadata: &BTreeMap<(String, String), Value>,
