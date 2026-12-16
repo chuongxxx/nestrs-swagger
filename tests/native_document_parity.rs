@@ -100,3 +100,152 @@ async fn native_document_matches_nestjs_12_1_3() {
     assert_eq!(serde_json::from_str::<Value>(body).unwrap(), defaults);
     app.close().await.unwrap();
 }
+
+#[derive(Serialize, ApiSchema)]
+struct CatalogItemDto {
+    title: String,
+}
+
+#[derive(Default)]
+struct CatalogController;
+
+#[Controller(path = "catalog", version = ["1", "2"])]
+#[SetMetadata("swagger/apiUseTags", nativeMetadata(json!(["catalog"])))]
+#[SetMetadata("swagger/apiSecurity", nativeMetadata(json!([{"bearer":[]}])))]
+#[SetMetadata("swagger/apiHeaders", nativeMetadata(json!([
+    {"name":"X-Tenant","required":false,"in":"header","description":"Tenant","schema":{"type":"string"}}
+])))]
+#[SetMetadata("swagger/apiExtension", nativeMetadata(json!({"x-source":"catalog"})))]
+impl CatalogController {
+    #[Get(["alpha/:id", "beta/:id"])]
+    #[SetMetadata("swagger/apiIncludeEndpoint", nativeMetadata(json!({"disable":true})))]
+    #[SetMetadata("swagger/apiUseTags", nativeMetadata(json!(["lookup"])))]
+    #[SetMetadata("swagger/apiSecurity", nativeMetadata(json!([{"workspace":["catalog:read"]}])))]
+    #[SetMetadata("swagger/apiOperation", nativeMetadata(json!({"summary":"Find item"})))]
+    #[SetMetadata("swagger/apiExtension", nativeMetadata(json!({"x-source":"lookup"})))]
+    #[SetMetadata("swagger/apiParameters", nativeMetadata(json!([
+        {"name":"X-Client","required":true,"in":"header","schema":{"type":"string"}},
+        {"name":"q","required":false,"in":"query","description":"Search term","schema":{"type":"string","minLength":2}}
+    ])))]
+    #[SetMetadata("swagger/apiProduces", nativeMetadata(json!(["application/vnd.fixture+json","application/json"])))]
+    #[SetMetadata("swagger/apiResponse", nativeMetadata(json!({"200":{"description":"Found","schema":{"type":"string"}}})))]
+    fn find(&self, #[Param("id")] id: u64, #[Query("q")] q: String) -> String {
+        format!("{id}:{q}")
+    }
+
+    #[Get("items")]
+    #[SetMetadata("swagger/apiResponse", nativeMetadata(json!({
+        "200":{"description":"Items","type":"CatalogItemDto","isArray":true}
+    })))]
+    fn items(&self) -> nest_core::Json<Vec<CatalogItemDto>> {
+        nest_core::Json(vec![CatalogItemDto {
+            title: "Item".into(),
+        }])
+    }
+
+    #[Post("upload")]
+    #[SetMetadata("swagger/apiConsumes", nativeMetadata(json!(["application/xml","application/json"])))]
+    #[SetMetadata("swagger/apiParameters", nativeMetadata(json!([
+        {"in":"body","required":false,"description":"Item data","schema":{"type":"object","properties":{"title":{"type":"string"}}}}
+    ])))]
+    fn upload(&self) -> String {
+        "stored".into()
+    }
+}
+
+#[Module(controllers = [CatalogController])]
+#[derive(Default)]
+struct CatalogModule;
+
+#[tokio::test]
+async fn native_scanner_honors_explicit_metadata_and_versioned_aliases() {
+    use nest_core::{VersioningType, application_config::VersioningOptions};
+    let app = NestFactory::createHttp(CatalogModule, NestFactoryOptions::default())
+        .await
+        .unwrap();
+    app.setGlobalPrefix("api");
+    app.getConfig().enableVersioning(VersioningOptions {
+        strategy: VersioningType::UriPrefix(Some("rev".into())),
+        defaultVersion: vec![],
+    });
+    let mut builder = DocumentBuilder::new();
+    builder.setTitle("Catalog").setVersion("1");
+    let config = builder.build();
+    let expected: Value =
+        serde_json::from_str(include_str!("fixtures/swagger-12.1.3/scanner.json")).unwrap();
+    let mut options = SwaggerDocumentOptions::default();
+    options.addModel::<CatalogItemDto>();
+    let defaults = SwaggerModule::createDocument(&app, config.clone(), Some(options.clone()))
+        .await
+        .unwrap();
+    assert_eq!(defaults["paths"], expected["defaults"]);
+    assert_eq!(defaults["components"]["schemas"], expected["schemas"]);
+    options.onlyIncludeDecoratedEndpoints = true;
+    let filtered = SwaggerModule::createDocument(&app, config, Some(options))
+        .await
+        .unwrap();
+    assert_eq!(filtered["paths"], expected["filtered"]);
+    app.close().await.unwrap();
+}
+
+#[derive(Default)]
+struct BranchController;
+#[Controller("branches")]
+impl BranchController {
+    #[Get]
+    fn list(&self) -> &'static str {
+        "branch"
+    }
+}
+
+#[derive(Default)]
+struct OtherController;
+#[Controller("other")]
+impl OtherController {
+    #[Get]
+    fn list(&self) -> &'static str {
+        "other"
+    }
+}
+
+#[derive(Default)]
+struct LeafController;
+#[Controller("leaf")]
+impl LeafController {
+    #[Get]
+    fn list(&self) -> &'static str {
+        "leaf"
+    }
+}
+
+#[Module(controllers = [LeafController])]
+#[derive(Default)]
+struct LeafModule;
+#[Module(imports = [LeafModule], controllers = [BranchController])]
+#[derive(Default)]
+struct BranchModule;
+#[Module(imports = [BranchModule], controllers = [OtherController])]
+#[derive(Default)]
+struct IncludeModule;
+
+#[tokio::test]
+async fn native_module_selection_matches_nestjs_deep_scan() {
+    let app = NestFactory::createHttp(IncludeModule, NestFactoryOptions::default())
+        .await
+        .unwrap();
+    let fixture: Value =
+        serde_json::from_str(include_str!("fixtures/swagger-12.1.3/include.json")).unwrap();
+    let config = DocumentBuilder::new().build();
+    let mut opts = SwaggerDocumentOptions::default();
+    opts.includeModule::<IncludeModule>();
+    let shallow = SwaggerModule::createDocument(&app, config.clone(), Some(opts.clone()))
+        .await
+        .unwrap();
+    assert_eq!(shallow["paths"], fixture["shallow"]);
+    opts.deepScanRoutes = true;
+    let deep = SwaggerModule::createDocument(&app, config, Some(opts))
+        .await
+        .unwrap();
+    assert_eq!(deep["paths"], fixture["deep"]);
+    app.close().await.unwrap();
+}

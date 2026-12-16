@@ -1,0 +1,1086 @@
+{
+  "paths": {
+    "/advanced/file/{id}.{ext}": {
+      "get": {
+        "operationId": "AdvancedController_file",
+        "parameters": [
+          {
+            "name": "ext",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "/advanced/archive/{year}": {
+      "get": {
+        "operationId": "AdvancedController_archive",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "/advanced/assets/{parts}": {
+      "get": {
+        "operationId": "AdvancedController_assets",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "/advanced/legacy/{path}": {
+      "get": {
+        "operationId": "AdvancedController_legacy",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "/advanced/shortcuts/{path19}/end": {
+      "get": {
+        "operationId": "AdvancedController_shortcuts",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "/advanced/receipts": {
+      "post": {
+        "operationId": "AdvancedController_create",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "",
+            "links": {
+              "AdvancedController_related_from_id": {
+                "operationId": "AdvancedController_related",
+                "parameters": {
+                  "id": "$response.body#/id"
+                }
+              },
+              "AdvancedController_lookup_from_id": {
+                "operationId": "readReceipt",
+                "parameters": {
+                  "id": "$response.body#/id"
+                }
+              }
+            },
+            "content": {
+              "application/vnd.receipt+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid"
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      },
+      "get": {
+        "operationId": "AdvancedController_list",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "links": {
+              "AdvancedController_related_from_id": {
+                "operationId": "AdvancedController_related",
+                "parameters": {
+                  "id": "$response.body#/id"
+                }
+              },
+              "AdvancedController_lookup_from_id": {
+                "operationId": "readReceipt",
+                "parameters": {
+                  "id": "$response.body#/id"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReceiptDto"
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "/advanced/explicit": {
+      "get": {
+        "operationId": "AdvancedController_explicit",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No content"
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "/advanced/plain": {
+      "get": {
+        "operationId": "AdvancedController_plain",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "links": {
+              "receipt": {
+                "operationId": "AdvancedController_create"
+              },
+              "external": {
+                "operationRef": "./other.yaml#/paths/~1other/get"
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "/advanced/lookup/{id}": {
+      "get": {
+        "operationId": "readReceipt",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "summary": "",
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "/advanced/related/{id}": {
+      "get": {
+        "operationId": "AdvancedController_related",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "/advanced/all": {
+      "get": {
+        "operationId": "AdvancedController_all_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      },
+      "post": {
+        "operationId": "AdvancedController_all_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      },
+      "put": {
+        "operationId": "AdvancedController_all_put",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      },
+      "delete": {
+        "operationId": "AdvancedController_all_delete",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      },
+      "patch": {
+        "operationId": "AdvancedController_all_patch",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      },
+      "options": {
+        "operationId": "AdvancedController_all_options",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      },
+      "head": {
+        "operationId": "AdvancedController_all_head",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    }
+  },
+  "webhooks": {
+    "receiptCreated": {
+      "post": {
+        "operationId": "AdvancedController_receipt",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "AdvancedController_event": {
+      "post": {
+        "operationId": "AdvancedController_event",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "OtherController_event": {
+      "post": {
+        "operationId": "OtherController_event",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Global fallback"
+          }
+        },
+        "tags": [
+          "Other"
+        ]
+      }
+    }
+  },
+  "schemas": {
+    "Constraints": {
+      "type": "object",
+      "properties": {
+        "example": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "x-field": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "$ref": "#/components/schemas/ReceiptDto"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "ok",
+            null
+          ]
+        }
+      },
+      "example": {
+        "type": "string",
+        "nullable": true
+      },
+      "x-note": {
+        "type": "string",
+        "nullable": true
+      }
+    },
+    "ReceiptDto": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  },
+  "legacyWebhooks": {
+    "/advanced/receipt": {
+      "post": {
+        "operationId": "AdvancedController_receipt",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "/advanced/event": {
+      "post": {
+        "operationId": "AdvancedController_event",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    },
+    "/other/event": {
+      "post": {
+        "operationId": "OtherController_event",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Global fallback"
+          }
+        },
+        "tags": [
+          "Other"
+        ]
+      }
+    }
+  },
+  "legacySchema": {
+    "type": "object",
+    "properties": {
+      "example": {
+        "type": "string",
+        "nullable": true
+      },
+      "x-field": {
+        "type": "number",
+        "minimum": 0,
+        "exclusiveMinimum": true
+      },
+      "ref": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ReceiptDto"
+          }
+        ],
+        "nullable": true
+      },
+      "kind": {
+        "type": "string",
+        "enum": [
+          "ok"
+        ],
+        "nullable": true
+      }
+    },
+    "example": {
+      "type": "string",
+      "nullable": true
+    },
+    "x-note": {
+      "type": "string",
+      "nullable": true
+    }
+  },
+  "all32": {
+    "query": {
+      "operationId": "AdvancedController_all_query",
+      "parameters": [
+        {
+          "in": "header",
+          "name": "X-Trace",
+          "schema": {
+            "type": "string"
+          },
+          "required": false
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": ""
+        },
+        "429": {
+          "description": "Rate limit"
+        },
+        "503": {
+          "description": "Unavailable",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "tags": [
+        "Advanced"
+      ]
+    },
+    "additionalOperations": {
+      "SEARCH": {
+        "operationId": "AdvancedController_all_search",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Trace",
+            "schema": {
+              "type": "string"
+            },
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "429": {
+            "description": "Rate limit"
+          },
+          "503": {
+            "description": "Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Advanced"
+        ]
+      }
+    }
+  },
+  "globalComponents": [
+    null,
+    null
+  ]
+}

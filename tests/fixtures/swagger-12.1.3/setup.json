@@ -1,0 +1,286 @@
+{
+  "document": {
+    "openapi": "3.0.0",
+    "paths": {},
+    "info": {
+      "title": "Example",
+      "description": "",
+      "version": "1",
+      "contact": {}
+    },
+    "tags": [],
+    "servers": [],
+    "components": {
+      "schemas": {}
+    }
+  },
+  "cases": [
+    {
+      "path": "/api/reference/docs?from=probe",
+      "markers": [
+        "<title>Reference</title>",
+        "./docs/swagger-ui-init.js",
+        "/extra.css",
+        "/extra.js",
+        "window.demo=true;"
+      ],
+      "status": 200,
+      "contentType": "text/html",
+      "patched": null,
+      "factories": 0,
+      "offFactories": 0
+    },
+    {
+      "path": "/api/reference/docs/",
+      "markers": [
+        "./swagger-ui-init.js"
+      ],
+      "status": 200,
+      "contentType": "text/html",
+      "patched": null,
+      "factories": 0,
+      "offFactories": 0
+    },
+    {
+      "path": "/api/reference/docs/index.html",
+      "markers": [
+        "./swagger-ui-init.js"
+      ],
+      "status": 200,
+      "contentType": "text/html",
+      "patched": null,
+      "factories": 0,
+      "offFactories": 0
+    },
+    {
+      "path": "/api/reference/docs/unknown.js",
+      "status": 404,
+      "contentType": "application/json",
+      "patched": null,
+      "factories": 0,
+      "offFactories": 0
+    },
+    {
+      "path": "/api/reference/docs/swagger-ui-init.js",
+      "tenant": "ui-a",
+      "markers": [
+        "\"x-tenant\": \"ui-a\"",
+        "\"/external.json\"",
+        "\"persistAuthorization\": true"
+      ],
+      "status": 200,
+      "contentType": "application/javascript",
+      "patched": "patched",
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/api/reference/docs/docs/swagger-ui-init.js",
+      "tenant": "ui-b",
+      "markers": [
+        "\"x-tenant\": \"ui-b\""
+      ],
+      "status": 200,
+      "contentType": "application/javascript",
+      "patched": "patched",
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/api/openapi.json",
+      "tenant": "tenant-a",
+      "format": "json",
+      "status": 200,
+      "contentType": "application/json",
+      "patched": "patched",
+      "factories": 1,
+      "offFactories": 0,
+      "value": {
+        "openapi": "3.0.0",
+        "paths": {},
+        "info": {
+          "title": "Example",
+          "description": "",
+          "version": "1",
+          "contact": {}
+        },
+        "tags": [],
+        "servers": [],
+        "components": {
+          "schemas": {}
+        },
+        "x-tenant": "tenant-a"
+      }
+    },
+    {
+      "path": "/api/openapi.json",
+      "tenant": "tenant-b",
+      "format": "json",
+      "status": 200,
+      "contentType": "application/json",
+      "patched": "patched",
+      "factories": 1,
+      "offFactories": 0,
+      "value": {
+        "openapi": "3.0.0",
+        "paths": {},
+        "info": {
+          "title": "Example",
+          "description": "",
+          "version": "1",
+          "contact": {}
+        },
+        "tags": [],
+        "servers": [],
+        "components": {
+          "schemas": {}
+        },
+        "x-tenant": "tenant-b"
+      }
+    },
+    {
+      "path": "/api/openapi.json",
+      "method": "HEAD",
+      "status": 200,
+      "contentType": "application/json",
+      "patched": "patched",
+      "factories": 1,
+      "offFactories": 0,
+      "bodyLength": 0
+    },
+    {
+      "path": "/openapi.json",
+      "status": 404,
+      "contentType": "text/html",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/api/reference/docs-yaml",
+      "status": 404,
+      "contentType": "application/json",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/headless",
+      "status": 404,
+      "contentType": "text/html",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/headless-json",
+      "format": "json",
+      "status": 200,
+      "contentType": "application/json",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0,
+      "value": {
+        "openapi": "3.0.0",
+        "paths": {},
+        "info": {
+          "title": "Example",
+          "description": "",
+          "version": "1",
+          "contact": {}
+        },
+        "tags": [],
+        "servers": [],
+        "components": {
+          "schemas": {}
+        }
+      }
+    },
+    {
+      "path": "/schema.yml",
+      "markers": [
+        "openapi: 3.0.0",
+        "title: Example"
+      ],
+      "status": 200,
+      "contentType": "text/yaml",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/off",
+      "status": 404,
+      "contentType": "text/html",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/off-json",
+      "status": 404,
+      "contentType": "text/html",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/ui-only-json",
+      "status": 404,
+      "contentType": "text/html",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/ui-only/swagger-ui-init.js",
+      "markers": [
+        "\"swaggerDoc\""
+      ],
+      "status": 200,
+      "contentType": "application/javascript",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/custom/swagger-ui.css",
+      "markers": [
+        "/* custom asset */"
+      ],
+      "status": 200,
+      "contentType": "text/css",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/custom/LICENSE",
+      "status": 404,
+      "contentType": "application/json",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/custom/index.html",
+      "markers": [
+        "./swagger-ui-init.js"
+      ],
+      "status": 200,
+      "contentType": "text/html",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0
+    },
+    {
+      "path": "/api/openapi.json",
+      "method": "POST",
+      "status": 404,
+      "contentType": "application/json",
+      "patched": null,
+      "factories": 1,
+      "offFactories": 0
+    }
+  ]
+}
