@@ -15,7 +15,7 @@ name = "nest_swagger"
 path = "index.rs"
 
 [dependencies]
-swagger-macros = { package = "nestrs-swagger-macros", path = "../nestrs-swagger-macros", version = "0.1.1" }
+swagger-macros = { package = "nestrs-swagger-macros", version = "0.1.2" }
 yaml-rust2 = "0.10"
 utoipa-swagger-ui = { version = "9", optional = true, default-features = false, features = ["vendored"] }
 utoipa = { version = "5", features = ["preserve_order"] }
@@ -24,8 +24,8 @@ serde = { version = "1", features = ["derive"] }
 regex = "1"
 once_cell = "1"
 indexmap = { version = "2", features = ["serde"] }
-nest-common = { package = "nestrs-common", path = "../nestrs-nest/packages/common", version = "0.1.0" }
-nest-core = { package = "nestrs-nest", path = "../nestrs-nest/packages/core", version = "0.2.1" }
+nest-common = { package = "nestrs-common", version = "0.1.2" }
+nest-core = { package = "nestrs-nest", version = "0.2.2" }
 serde_json = { version = "1", features = ["preserve_order"] }
 
 [features]

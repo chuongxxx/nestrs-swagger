@@ -1,0 +1,146 @@
+{
+  "defaults": {
+    "paths": {
+      "/api/cats/{id}": {
+        "get": {
+          "operationId": "CatsController_find",
+          "parameters": [
+            {
+              "name": "q",
+              "required": true,
+              "in": "query",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "number"
+              }
+            }
+          ],
+          "responses": {
+            "202": {
+              "description": ""
+            }
+          },
+          "summary": "Find a cat",
+          "tags": [
+            "Cats"
+          ]
+        }
+      },
+      "/api/cats": {
+        "post": {
+          "operationId": "CatsController_create",
+          "parameters": [],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCatDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": ""
+            }
+          },
+          "tags": [
+            "Cats"
+          ]
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "CreateCatDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  },
+  "customized": {
+    "paths": {
+      "/cats/{id}": {
+        "get": {
+          "operationId": "CatsController.find",
+          "parameters": [
+            {
+              "name": "q",
+              "required": true,
+              "in": "query",
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "id",
+              "required": true,
+              "in": "path",
+              "schema": {
+                "type": "number"
+              }
+            }
+          ],
+          "responses": {
+            "202": {
+              "description": ""
+            }
+          },
+          "summary": "Find a cat"
+        }
+      },
+      "/cats": {
+        "post": {
+          "operationId": "CatsController.create",
+          "parameters": [],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCatDto"
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": ""
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "CreateCatDto": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name"
+          ]
+        }
+      }
+    }
+  }
+}
