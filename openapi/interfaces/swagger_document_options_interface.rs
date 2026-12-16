@@ -2,7 +2,7 @@
 #![allow(non_snake_case)]
 
 use crate::DocumentBuilder;
-use nest_common::InjectionToken;
+use nest_core::common::InjectionToken;
 use serde_json::{Map, Value};
 use std::{any::TypeId, collections::HashMap, sync::Arc};
 use utoipa::ToSchema;

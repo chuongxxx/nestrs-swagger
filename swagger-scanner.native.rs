@@ -12,7 +12,7 @@ use crate::{
     openapi::document_builder::{GLOBAL_PARAMETERS, GLOBAL_RESPONSES},
     openapi::interfaces::swagger_document_options_interface::LinkTarget,
 };
-use nest_common::{MetadataValue, route_paramtypes::RouteParamtypes};
+use nest_core::common::{MetadataValue, route_paramtypes::RouteParamtypes};
 use nest_core::{
     NestApplication, VersioningType,
     router::{
