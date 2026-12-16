@@ -9,6 +9,8 @@
 pub use swagger_macros::{ApiController, ApiDto, api_controller, api_dto};
 pub use utoipa::ToSchema as ApiSchema;
 pub use utoipa::ToSchema;
+/// Makes schema derives available to DTO modules without a separate Utoipa dependency.
+pub use utoipa;
 
 pub mod constants;
 pub mod decorators;
