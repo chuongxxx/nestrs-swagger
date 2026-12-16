@@ -17,7 +17,7 @@ path = "index.rs"
 [dependencies]
 swagger-macros = { package = "nestrs-swagger-macros", version = "0.1.2" }
 yaml-rust2 = "0.10"
-utoipa-swagger-ui = { version = "9", optional = true, default-features = false, features = ["vendored"] }
+utoipa-swagger-ui = { version = "9", optional = true, default-features = false, features = ["vendored", "debug-embed"] }
 utoipa = { version = "5", features = ["preserve_order"] }
 thiserror = "2"
 serde = { version = "1", features = ["derive"] }

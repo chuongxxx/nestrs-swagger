@@ -29,6 +29,7 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install 1.90.0 --profile minimal
       - run: python3 .github/scripts/release.py verify nestrs-swagger
+      - run: python3 .github/scripts/test-relocated-swagger-ui.py
 
   publish:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'nestrust/nestrs-swagger'

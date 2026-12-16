@@ -27,8 +27,9 @@ Call `SwaggerModule::setup("/docs", &app, document)?` before starting the
 HTTP server. Like NestJS, the mount serves Swagger UI at `/docs` and raw
 OpenAPI at `/docs-json` and `/docs-yaml`. Consumers that previously fetched
 JSON from the UI mount should switch to `/docs-json`. The UI bundles its
-assets; it does not require a CDN. Set `default-features = false` to serve only
-the raw documents.
+assets in debug and release builds; a copied executable can serve Swagger UI
+without the original Cargo build directory or a CDN. Set
+`default-features = false` to serve only the raw documents.
 
 To use the fourth NestJS `setup` argument in Rust, call
 `setupWithOptions` (Rust does not overload `setup`):
