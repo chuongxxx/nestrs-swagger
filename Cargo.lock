@@ -819,7 +819,7 @@ dependencies = [
 
 [[package]]
 name = "nestrs-swagger"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "indexmap",
  "nestrs-nest",
