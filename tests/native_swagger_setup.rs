@@ -1,4 +1,4 @@
-use nest_common::{HttpValue, Instance, IntoNativeResponse};
+use nest_core::common::{HttpValue, Instance, IntoNativeResponse};
 use nest_core::{
     HttpServerOptions, Module, NestFactory, NestFactoryOptions,
     interfaces::module_definition_interface::NativeModule,

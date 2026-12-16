@@ -822,7 +822,6 @@ name = "nestrs-swagger"
 version = "0.2.3"
 dependencies = [
  "indexmap",
- "nestrs-common",
  "nestrs-nest",
  "nestrs-swagger-macros",
  "once_cell",

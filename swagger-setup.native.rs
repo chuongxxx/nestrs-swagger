@@ -2,7 +2,7 @@
 #![allow(non_snake_case)]
 
 use crate::openapi::swagger_ui::{serialize_document_json, serialize_document_yaml};
-use nest_common::{HttpError, HttpRequest, HttpValue, Instance, ResponseRef};
+use nest_core::common::{HttpError, HttpRequest, HttpValue, Instance, ResponseRef};
 use nest_core::NestApplication;
 use once_cell::sync::OnceCell;
 use serde_json::Value;
@@ -340,7 +340,7 @@ pub(crate) fn mount(
                     bytes
                 }
                 #[cfg(feature = "swagger-ui")]
-                Endpoint::NotFound => return Err(nest_common::NotFoundException::default().into()),
+                Endpoint::NotFound => return Err(nest_core::common::NotFoundException::default().into()),
             };
             if adapter.isHeadersSent(&response) {
                 return Ok(());
