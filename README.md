@@ -2,15 +2,26 @@
 
 Generate an OpenAPI document from Nest Rust routes.
 
-[Workspace and examples](../../README.md)
+[Framework and runnable HTTP example](https://github.com/nestrust/nestrs-nest/blob/main/packages/core/README.md)
 
-For the OpenAPI attribute macros, import the crate under the `swagger` dependency key.
+Use Rust 1.90+. Keep the `swagger` dependency key so OpenAPI attributes can resolve their runtime.
 
 ```toml
-swagger = { package = "nestrs-swagger", version = "0.2.1" }
+[dependencies]
+swagger = { package = "nestrs-swagger", version = "0.2.2" }
 ```
 
 ## Mount the docs
+
+After creating your HTTP app and before listening, generate and mount its document:
+
+```rust,ignore
+use swagger::{DocumentBuilder, SwaggerModule};
+let mut builder = DocumentBuilder::new();
+builder.setTitle("Service API").setVersion("1.0");
+let document = SwaggerModule::createDocument(&app, builder.build(), None).await?;
+SwaggerModule::setup("/docs", &app, document)?;
+```
 
 Call `SwaggerModule::setup("/docs", &app, document)?` before starting the
 HTTP server. Like NestJS, the mount serves Swagger UI at `/docs` and raw
@@ -23,7 +34,7 @@ To use the fourth NestJS `setup` argument in Rust, call
 `setupWithOptions` (Rust does not overload `setup`):
 
 ```rust,ignore
-use nest_swagger::{SwaggerModule, SwaggerRaw, SwaggerRawFormat, SwaggerSetupOptions};
+use swagger::{SwaggerModule, SwaggerRaw, SwaggerRawFormat, SwaggerSetupOptions};
 
 SwaggerModule::setupWithOptions("/docs", &app, document, SwaggerSetupOptions {
     useGlobalPrefix: true,
@@ -118,3 +129,19 @@ done
 
 Run `cargo test --locked` independently in this checkout; its framework
 dependencies are fetched from crates.io, not sibling repositories.
+
+## Publishing (maintainers)
+
+The [release workflow](https://github.com/nestrust/nestrs-swagger/actions/workflows/release.yml)
+tests pull requests and pushes to `main`. Only upstream `main` can publish.
+In crates.io **Settings → Trusted Publishing** for
+[nestrs-swagger](https://crates.io/crates/nestrs-swagger/settings),
+register GitHub organization `nestrust`, repository `nestrs-swagger`, and workflow
+file `release.yml`. Leave the GitHub environment blank. No long-lived token
+is needed.
+
+Bump the version in `Cargo.toml` for a release and update the lockfile when
+it changes. Existing versions are skipped; a yanked version needs a new version.
+If an upstream dependency release is pending, wait for its version on crates.io,
+then rerun the workflow on `main` with **Run workflow**.
+A passing pull request never publishes a crate.
