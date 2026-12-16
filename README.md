@@ -8,7 +8,7 @@ Use Rust 1.90+. Keep the `swagger` dependency key so OpenAPI attributes can reso
 
 ```toml
 [dependencies]
-swagger = { package = "nestrs-swagger", version = "0.2.2" }
+swagger = { package = "nestrs-swagger", version = "0.2.3" }
 ```
 
 ## Mount the docs
