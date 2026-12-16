@@ -819,7 +819,7 @@ dependencies = [
 
 [[package]]
 name = "nestrs-swagger"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "indexmap",
  "nestrs-nest",
@@ -837,9 +837,9 @@ dependencies = [
 
 [[package]]
 name = "nestrs-swagger-macros"
-version = "0.1.2"
+version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff0a714aa078a5acb55c354d395fc312f72ec83e7a0b39003a15cb5dbeb8cb60"
+checksum = "7122402ecae902b35fe6933134c4bfa4eba105edc5c73a6a735867c1fd4f7d80"
 dependencies = [
  "proc-macro2",
  "quote",
