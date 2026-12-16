@@ -752,6 +752,8 @@ checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
 [[package]]
 name = "nestrs-common"
 version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "096d5249311d625cf1260b4c27d24eab364364c78e87f1f34203bf8eabb52870"
 dependencies = [
  "base64",
  "chrono",
@@ -772,6 +774,8 @@ dependencies = [
 [[package]]
 name = "nestrs-nest"
 version = "0.2.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0cd73a6b76da5ccfb0d2a1649b5cd3da7ea28840a728ae4918202da7316f883d"
 dependencies = [
  "async-compression",
  "bytes",
@@ -804,6 +808,8 @@ dependencies = [
 [[package]]
 name = "nestrs-nest-macros"
 version = "0.2.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8c52df9cc80ea8c0d4a9a4922173ba7f1314b2b5647c2e8769055f0c080abe4f"
 dependencies = [
  "heck",
  "proc-macro2",
@@ -833,6 +839,8 @@ dependencies = [
 [[package]]
 name = "nestrs-swagger-macros"
 version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ff0a714aa078a5acb55c354d395fc312f72ec83e7a0b39003a15cb5dbeb8cb60"
 dependencies = [
  "proc-macro2",
  "quote",

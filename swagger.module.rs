@@ -5,9 +5,28 @@ use nest_core::{NestApplication, router::interfaces::resolved_route_interface::R
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, sync::Arc};
 
+use crate::{SwaggerDocumentOptions, native_swagger_scanner::scanApplication};
+
 pub struct SwaggerModule;
 
 impl SwaggerModule {
+    /// Scan native Nest controllers, using NestJS operation defaults.
+    ///
+    /// Pass `None` for default options, or use `SwaggerDocumentOptions`
+    /// to register Rust model types and customize the scan.
+    #[allow(non_snake_case)]
+    pub async fn createDocument(
+        app: &NestApplication,
+        config: Value,
+        options: Option<SwaggerDocumentOptions>,
+    ) -> Result<Value, String> {
+        app.init().await?;
+        let scanned = scanApplication(app, &options.unwrap_or_default())?;
+        Ok(crate::openapi::SwaggerModule::createDocumentFromScanned(
+            config, scanned, None,
+        ))
+    }
+
     /// Call after setting the prefix, versioning and other routing options.
     /// Optional operation metadata is indexed by (HTTP method, resolved path).
     pub async fn create_document(
@@ -210,7 +229,7 @@ fn document_route(
 
 // A wildcard or optional segment carries semantics an OpenAPI path does not
 // describe. Explicit documentation can model separate concrete paths.
-fn openapi_path(path: &str) -> Option<(String, Vec<Value>)> {
+pub(crate) fn openapi_path(path: &str) -> Option<(String, Vec<Value>)> {
     let mut parameters = Vec::new();
     let segments = path
         .split('/')
