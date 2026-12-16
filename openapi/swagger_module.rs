@@ -5,8 +5,12 @@ use serde_json::{Value, json};
 use yaml_rust2::yaml::Hash;
 use yaml_rust2::{Yaml, YamlEmitter};
 
+use crate::openapi::document_builder::{GLOBAL_PARAMETERS, GLOBAL_RESPONSES};
 use crate::openapi::swagger_scanner::{SwaggerController, SwaggerScanner};
-use crate::openapi::utils::isOas31OrLater;
+use crate::openapi::utils::{
+    isOas31OrLater,
+    normalize_document::{convert_nullable_to_oas31, remove_dangling_links},
+};
 
 #[derive(Debug, Clone, Default)]
 pub struct SwaggerModule;
@@ -22,7 +26,8 @@ impl SwaggerModule {
         options: Option<CreateDocumentOptions>,
     ) -> Value {
         let scanner = SwaggerScanner::new();
-        let scanned = scanner.scanApplication(controllers);
+        let mut scanned = scanner.scanApplication(controllers);
+        crate::native_swagger_scanner::applyGlobalsToScanned(&mut scanned, &config);
         Self::createDocumentFromScanned(config, scanned, options)
     }
 
@@ -31,6 +36,10 @@ impl SwaggerModule {
         mut scanned: Value,
         _options: Option<CreateDocumentOptions>,
     ) -> Value {
+        if let Some(config) = config.as_object_mut() {
+            config.shift_remove(GLOBAL_PARAMETERS);
+            config.shift_remove(GLOBAL_RESPONSES);
+        }
         let config_webhooks = config
             .as_object_mut()
             .and_then(|obj| obj.remove("webhooks"));
@@ -73,10 +82,23 @@ impl SwaggerModule {
             if let Some(webhooks) = merged_webhooks {
                 base["webhooks"] = webhooks;
             }
+            convert_nullable_to_oas31(&mut base);
         } else if let Some(webhook_paths) = webhook_paths {
-            assign_two_levels_deep(&mut base["paths"], &webhook_paths);
+            let mut paths = webhook_paths;
+            assign_two_levels_deep(&mut paths, &base["paths"]);
+            base["paths"] = paths;
         }
 
+        let mut version = openapi
+            .split('.')
+            .map(|part| part.parse::<u64>().unwrap_or(0));
+        let (major, minor) = (version.next().unwrap_or(0), version.next().unwrap_or(0));
+        let is_oas32 = major > 3 || (major == 3 && minor >= 2);
+        normalize_nonstandard_operations(&mut base["paths"], is_oas32);
+        if let Some(webhooks) = base.get_mut("webhooks") {
+            normalize_nonstandard_operations(webhooks, is_oas32);
+        }
+        remove_dangling_links(&mut base);
         base
     }
 
@@ -151,6 +173,46 @@ fn assign_shallow(dest: &mut Value, source: &Value) {
             dest.insert(key.clone(), value.clone());
         }
     }
+}
+
+fn normalize_nonstandard_operations(items: &mut Value, is_oas32: bool) {
+    const EXTRA: &[&str] = &[
+        "search",
+        "propfind",
+        "proppatch",
+        "mkcol",
+        "copy",
+        "move",
+        "lock",
+        "unlock",
+        "query",
+    ];
+    let Some(items) = items.as_object_mut() else {
+        return;
+    };
+    items.retain(|_, item| {
+        let Some(item) = item.as_object_mut() else {
+            return true;
+        };
+        let mut moved = false;
+        for &method in EXTRA {
+            if (method == "query" && is_oas32) || !item.contains_key(method) {
+                continue;
+            }
+            let operation = item.shift_remove(method).expect("checked method");
+            moved = true;
+            if is_oas32 {
+                let extra = item
+                    .entry("additionalOperations")
+                    .or_insert_with(|| json!({}));
+                if !extra.is_object() {
+                    *extra = json!({});
+                }
+                extra[method.to_ascii_uppercase()] = operation;
+            }
+        }
+        !moved || !item.is_empty()
+    });
 }
 
 fn assign_two_levels_deep(dest: &mut Value, source: &Value) {

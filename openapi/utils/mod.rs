@@ -40,3 +40,5 @@ pub mod validate_global_prefix_util;
 pub use validate_global_prefix_util::*;
 pub mod validate_path_util;
 pub use validate_path_util::*;
+
+pub(crate) mod normalize_document;

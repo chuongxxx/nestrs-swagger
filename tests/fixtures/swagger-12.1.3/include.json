@@ -1,0 +1,48 @@
+{
+  "shallow": {
+    "/other": {
+      "get": {
+        "operationId": "OtherController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Other"
+        ]
+      }
+    }
+  },
+  "deep": {
+    "/branches": {
+      "get": {
+        "operationId": "BranchController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Branch"
+        ]
+      }
+    },
+    "/other": {
+      "get": {
+        "operationId": "OtherController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Other"
+        ]
+      }
+    }
+  }
+}

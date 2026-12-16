@@ -1,11 +1,12 @@
-use crate::openapi::swagger_ui::{serialize_document_json, serialize_document_yaml};
 use crate::openapi::{SwaggerController, SwaggerRoute};
-use nest_common::{HttpError, HttpValue};
 use nest_core::{NestApplication, router::interfaces::resolved_route_interface::ResolvedRoute};
 use serde_json::{Value, json};
-use std::{collections::BTreeMap, sync::Arc};
+use std::collections::BTreeMap;
 
-use crate::{SwaggerDocumentOptions, native_swagger_scanner::scanApplication};
+use crate::{
+    SwaggerDocumentOptions, native_swagger_path::openapi_path,
+    native_swagger_scanner::scanApplication,
+};
 
 pub struct SwaggerModule;
 
@@ -21,7 +22,7 @@ impl SwaggerModule {
         options: Option<SwaggerDocumentOptions>,
     ) -> Result<Value, String> {
         app.init().await?;
-        let scanned = scanApplication(app, &options.unwrap_or_default())?;
+        let scanned = scanApplication(app, &options.unwrap_or_default(), &config)?;
         Ok(crate::openapi::SwaggerModule::createDocumentFromScanned(
             config, scanned, None,
         ))
@@ -48,130 +49,25 @@ impl SwaggerModule {
         ))
     }
 
-    /// Mount Swagger UI (when enabled) and raw OpenAPI JSON and YAML.
-    /// Register middleware that protects these endpoints before calling setup.
+    /// Mount the default UI and both raw definitions. Existing callers do not
+    /// need to change; use `setupWithOptions` for the fourth NestJS argument.
     pub fn setup(path: &str, app: &NestApplication, document: Value) -> Result<(), String> {
-        let mount = format!("/{}", path.trim_matches('/'));
-        if !mount.bytes().all(|byte| {
-            byte.is_ascii_alphanumeric() || matches!(byte, b'/' | b'-' | b'_' | b'.' | b'~')
-        }) || mount
-            .split('/')
-            .any(|segment| matches!(segment, "." | ".."))
-            || mount.contains("//")
-        {
-            return Err("Swagger mount must be a literal URL path".into());
-        }
+        Self::setupWithOptions(path, app, document, crate::SwaggerSetupOptions::default())
+    }
 
-        let json_path = format!("{mount}-json");
-        let yaml_path = format!("{mount}-yaml");
-        let json = serialize_document_json(&document).into_bytes();
-        let yaml = serialize_document_yaml(&document)
-            .map_err(|error| error.to_string())?
-            .into_bytes();
-        #[cfg(feature = "swagger-ui")]
-        let ui = SwaggerUi::new(&mount, &document)?;
-        let adapter = app.getHttpAdapter();
-        app.useMiddleware(vec![Arc::new(move |request, response, next| {
-            if !matches!(request.method.as_str(), "GET" | "HEAD") {
-                return next();
-            }
-            let path = request.path.split('?').next().unwrap_or_default();
-            let representation = match path {
-                path if path == json_path => {
-                    Some(("application/json; charset=utf-8", json.as_slice()))
-                }
-                path if path == yaml_path => Some(("text/yaml; charset=utf-8", yaml.as_slice())),
-                #[cfg(feature = "swagger-ui")]
-                path => ui.get(path),
-                #[cfg(not(feature = "swagger-ui"))]
-                _ => None,
-            };
-            let Some((content_type, bytes)) = representation else {
-                return next();
-            };
-            let adapter = adapter.clone();
-            let length = bytes.len();
-            let body = (request.method != "HEAD")
-                .then(|| Arc::new(HttpValue::Bytes(bytes.to_vec())) as nest_common::Instance);
-            Box::pin(async move {
-                adapter
-                    .setHeader(&response, "content-type", content_type)
-                    .map_err(HttpError::Unknown)?;
-                adapter
-                    .setHeader(&response, "content-length", &length.to_string())
-                    .map_err(HttpError::Unknown)?;
-                adapter
-                    .reply(&response, body, Some(200))
-                    .map_err(HttpError::Unknown)
-            })
-        })])
+    /// Native counterpart of `setup(path, app, documentOrFactory, options)`.
+    /// Register any access-control middleware before mounting Swagger.
+    #[allow(non_snake_case)]
+    pub fn setupWithOptions(
+        path: &str,
+        app: &NestApplication,
+        document: impl Into<crate::SwaggerDocument>,
+        options: crate::SwaggerSetupOptions,
+    ) -> Result<(), String> {
+        crate::native_swagger_setup::mount(path, app, document.into(), options)
     }
 }
 
-#[cfg(feature = "swagger-ui")]
-struct SwaggerUi {
-    mount: String,
-    directory: String,
-    index: Vec<u8>,
-    index_with_slash: Vec<u8>,
-    assets: BTreeMap<&'static str, Vec<u8>>,
-}
-
-#[cfg(feature = "swagger-ui")]
-impl SwaggerUi {
-    fn new(mount: &str, document: &Value) -> Result<Self, String> {
-        use crate::openapi::swagger_ui::{buildSwaggerHTMLDefault, buildSwaggerInitJSDefault};
-        let directory = format!("{}/", mount.trim_end_matches('/'));
-        let relative = format!("{}/", mount.rsplit('/').next().unwrap_or_default());
-        let mut assets = BTreeMap::new();
-        let config = Arc::new(utoipa_swagger_ui::Config::default());
-        for name in [
-            "swagger-ui.css",
-            "swagger-ui-bundle.js",
-            "swagger-ui-standalone-preset.js",
-            "favicon-16x16.png",
-            "favicon-32x32.png",
-            "oauth2-redirect.html",
-        ] {
-            let file = utoipa_swagger_ui::serve(name, config.clone())
-                .map_err(|error| error.to_string())?
-                .ok_or_else(|| format!("Swagger UI asset missing: {name}"))?;
-            assets.insert(name, file.bytes.into_owned());
-        }
-        assets.insert(
-            "swagger-ui-init.js",
-            buildSwaggerInitJSDefault(document).into_bytes(),
-        );
-        Ok(Self {
-            mount: mount.into(),
-            directory,
-            index: buildSwaggerHTMLDefault(&relative).into_bytes(),
-            index_with_slash: buildSwaggerHTMLDefault("./").into_bytes(),
-            assets,
-        })
-    }
-
-    fn get(&self, path: &str) -> Option<(&'static str, &[u8])> {
-        const HTML: &str = "text/html; charset=utf-8";
-        if path == self.directory {
-            return Some((HTML, &self.index_with_slash));
-        }
-        if path == self.mount {
-            return Some((HTML, &self.index));
-        }
-        let name = path.strip_prefix(&self.directory)?;
-        let bytes = self.assets.get(name)?;
-        Some((
-            match name {
-                "swagger-ui.css" => "text/css",
-                "favicon-16x16.png" | "favicon-32x32.png" => "image/png",
-                "oauth2-redirect.html" => HTML,
-                _ => "text/javascript; charset=utf-8",
-            },
-            bytes,
-        ))
-    }
-}
 fn document_route(
     route: &ResolvedRoute,
     metadata: &BTreeMap<(String, String), Value>,
@@ -182,9 +78,7 @@ fn document_route(
     ) {
         return Ok(None);
     }
-    let Some((path, mut params)) = openapi_path(&route.path) else {
-        return Ok(None);
-    };
+    let (path, mut params) = openapi_path(&route.path)?;
     let mut operation = metadata
         .get(&(route.method.clone(), route.path.clone()))
         .cloned()
@@ -225,29 +119,4 @@ fn document_route(
         &route.method,
         json!(operation),
     )))
-}
-
-// A wildcard or optional segment carries semantics an OpenAPI path does not
-// describe. Explicit documentation can model separate concrete paths.
-pub(crate) fn openapi_path(path: &str) -> Option<(String, Vec<Value>)> {
-    let mut parameters = Vec::new();
-    let segments = path
-        .split('/')
-        .map(|segment| {
-            if let Some(name) = segment.strip_prefix(':') {
-                if name.is_empty() || !name.chars().all(|c| c == '_' || c.is_alphanumeric()) {
-                    return None;
-                }
-                parameters.push(json!({
-                    "name": name, "in": "path", "required": true, "schema": {"type": "string"}
-                }));
-                Some(format!("{{{name}}}"))
-            } else if segment.contains(['*', '{', '}', ':', '?', '\\', '(', ')', '[', ']']) {
-                None
-            } else {
-                Some(segment.into())
-            }
-        })
-        .collect::<Option<Vec<_>>>()?;
-    Some((segments.join("/"), parameters))
 }

@@ -7,6 +7,9 @@ use utoipa::ToSchema;
 use crate::openapi::fixtures::build_document_base;
 use crate::openapi::services::SchemaObjectFactory;
 
+pub(crate) const GLOBAL_PARAMETERS: &str = "__nestrsSwaggerGlobalParameters";
+pub(crate) const GLOBAL_RESPONSES: &str = "__nestrsSwaggerGlobalResponses";
+
 #[derive(Debug, Clone)]
 pub struct DocumentBuilder {
     document: Value,
@@ -278,38 +281,37 @@ impl DocumentBuilder {
         self.addSecurity(security_name.unwrap_or("cookie"), security)
     }
 
+    /// Add responses to every operation. To define reusable components
+    /// instead, supply a `components.responses` map in the document config.
     pub fn addGlobalResponse(&mut self, responses: impl IntoIterator<Item = Value>) -> &mut Self {
-        ensure_object_path(&mut self.document, &["components", "responses"]);
+        ensure_object_path(&mut self.document, &[GLOBAL_RESPONSES]);
         for response in responses {
-            let status = response
-                .get("status")
+            let Value::Object(mut entry) = response else {
+                continue;
+            };
+            let status = entry
+                .shift_remove("status")
+                .as_ref()
                 .and_then(status_key)
                 .unwrap_or_else(|| "default".to_owned());
-            let mut entry = response;
-            if let Some(obj) = entry.as_object_mut() {
-                obj.remove("status");
-            }
-            self.document["components"]["responses"]
-                .as_object_mut()
-                .expect("responses must be an object")
-                .insert(status, entry);
+            entry.entry("description").or_insert_with(|| json!(""));
+            self.document[GLOBAL_RESPONSES][status] = Value::Object(entry);
         }
         self
     }
 
+    /// Add parameters to every operation, letting local declarations win.
     pub fn addGlobalParameters(
         &mut self,
         parameters: impl IntoIterator<Item = Value>,
     ) -> &mut Self {
-        ensure_object_path(&mut self.document, &["components", "parameters"]);
-        for parameter in parameters {
-            if let Some(name) = parameter.get("name").and_then(Value::as_str) {
-                self.document["components"]["parameters"]
-                    .as_object_mut()
-                    .expect("parameters must be an object")
-                    .insert(name.to_owned(), parameter.clone());
-            }
+        if self.document.get(GLOBAL_PARAMETERS).is_none() {
+            self.document[GLOBAL_PARAMETERS] = json!([]);
         }
+        self.document[GLOBAL_PARAMETERS]
+            .as_array_mut()
+            .expect("global parameters array")
+            .extend(parameters);
         self
     }
 
